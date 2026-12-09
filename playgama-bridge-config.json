@@ -1,0 +1,24 @@
+{
+  "debug": false,
+  "game": {
+    "adaptToSafeArea": false
+  },
+  "device": {
+    "supportedOrientations": ["landscape"],
+    "useBuiltInOrientationPopup": false
+  },
+  "advertisement": {
+    "initialInterstitialDelay": 180,
+    "minimumDelayBetweenInterstitial": 90,
+    "interstitial": {
+      "placementFallback": "between_runs",
+      "autoShow": []
+    },
+    "rewarded": {
+      "placementFallback": "reward"
+    },
+    "banner": {
+      "disable": true
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+ "format": "esd-car-1",
+ "source": "1990s-tuner-coupe.glb",
+ "positionScale": 6.820886867885372e-05,
+ "wheelRadius": 0.3800000000000001,
+ "length": 4.45,
+ "bounds": {
+  "min": [
+   -1.206,
+   0.0,
+   -2.225
+  ],
+  "max": [
+   1.206,
+   1.529,
+   2.225
+  ]
+ },
+ "wheels": [
+  {
+   "x": -0.8948786889173952,
+   "y": 0.38000000000000017,
+   "z": -1.2712499999999995,
+   "front": false,
+   "tris": 2054
+  },
+  {
+   "x": 0.8966951703428395,
+   "y": 0.38000000000000017,
+   "z": -1.2712499999999995,
+   "front": false,
+   "tris": 1853
+  },
+  {
+   "x": -0.8931811789342807,
+   "y": 0.38000000000000017,
+   "z": 1.278750000000001,
+   "front": true,
+   "tris": 1527
+  },
+  {
+   "x": 0.8963132314704009,
+   "y": 0.38000000000000017,
+   "z": 1.278750000000001,
+   "front": true,
+   "tris": 1555
+  }
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "vertices": 10284,
+   "triangles": 12483,
+   "position": 0,
+   "normal": 61704,
+   "uv": 92556,
+   "index": 133692,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel0",
+   "vertices": 2354,
+   "triangles": 2054,
+   "position": 208592,
+   "normal": 222716,
+   "uv": 229780,
+   "index": 239196,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel1",
+   "vertices": 2064,
+   "triangles": 1853,
+   "position": 251520,
+   "normal": 263904,
+   "uv": 270096,
+   "index": 278352,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel2",
+   "vertices": 1430,
+   "triangles": 1527,
+   "position": 289472,
+   "normal": 298052,
+   "uv": 302344,
+   "index": 308064,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel3",
+   "vertices": 1531,
+   "triangles": 1555,
+   "position": 317228,
+   "normal": 326416,
+   "uv": 331012,
+   "index": 337136,
+   "indexType": "u16"
+  }
+ ],
+ "tailLights": {
+  "x": 0.663,
+  "y": 0.948,
+  "z": -2.255,
+  "w": 0.24,
+  "h": 0.07
+ },
+ "textures": {
+  "color": "color.jpg",
+  "normal": "normal.jpg",
+  "metalRough": "mr.jpg"
+ },
+ "materials": "esd-pbr-1"
+}

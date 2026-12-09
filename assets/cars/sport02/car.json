@@ -1,0 +1,114 @@
+{
+ "format": "esd-car-1",
+ "source": "mint-red-sports-car.glb",
+ "positionScale": 6.82301814854322e-05,
+ "wheelRadius": 0.32077498016370576,
+ "length": 4.45,
+ "bounds": {
+  "min": [
+   -1.04,
+   0.0,
+   -2.226
+  ],
+  "max": [
+   1.052,
+   1.258,
+   2.224
+  ]
+ },
+ "wheels": [
+  {
+   "x": -0.7989066701099756,
+   "y": 0.3420934995601204,
+   "z": -1.381439695595521,
+   "front": false,
+   "tris": 1783
+  },
+  {
+   "x": 0.7976360837215184,
+   "y": 0.3420934995601204,
+   "z": -1.381439695595521,
+   "front": false,
+   "tris": 1784
+  },
+  {
+   "x": -0.7610259112652464,
+   "y": 0.3420934995601204,
+   "z": 1.1964672617784937,
+   "front": true,
+   "tris": 1621
+  },
+  {
+   "x": 0.7591441929554279,
+   "y": 0.3420934995601204,
+   "z": 1.1964672617784937,
+   "front": true,
+   "tris": 1678
+  }
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "vertices": 10412,
+   "triangles": 12542,
+   "position": 0,
+   "normal": 62472,
+   "uv": 93708,
+   "index": 135356,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel0",
+   "vertices": 1885,
+   "triangles": 1783,
+   "position": 210608,
+   "normal": 221920,
+   "uv": 227576,
+   "index": 235116,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel1",
+   "vertices": 1990,
+   "triangles": 1784,
+   "position": 245816,
+   "normal": 257756,
+   "uv": 263728,
+   "index": 271688,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel2",
+   "vertices": 1781,
+   "triangles": 1621,
+   "position": 282392,
+   "normal": 293080,
+   "uv": 298424,
+   "index": 305548,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel3",
+   "vertices": 1777,
+   "triangles": 1678,
+   "position": 315276,
+   "normal": 325940,
+   "uv": 331272,
+   "index": 338380,
+   "indexType": "u16"
+  }
+ ],
+ "tailLights": {
+  "x": 0.52,
+  "y": 0.8,
+  "z": -2.18,
+  "w": 0.26,
+  "h": 0.08
+ },
+ "textures": {
+  "color": "color.jpg",
+  "normal": "normal.jpg",
+  "metalRough": "mr.jpg"
+ },
+ "materials": "esd-pbr-1"
+}

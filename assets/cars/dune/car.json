@@ -1,0 +1,114 @@
+{
+ "format": "esd-car-1",
+ "source": "blue-rally-hatchback.glb",
+ "positionScale": 6.820886867885372e-05,
+ "wheelRadius": 0.3775,
+ "length": 4.45,
+ "bounds": {
+  "min": [
+   -1.102,
+   0.0,
+   -2.225
+  ],
+  "max": [
+   1.102,
+   1.811,
+   2.225
+  ]
+ },
+ "wheels": [
+  {
+   "x": -0.8034064236612359,
+   "y": 0.38,
+   "z": -1.471,
+   "front": false,
+   "tris": 1580
+  },
+  {
+   "x": 0.7983902315186315,
+   "y": 0.38,
+   "z": -1.471,
+   "front": false,
+   "tris": 1563
+  },
+  {
+   "x": -0.8046286629868942,
+   "y": 0.375,
+   "z": 1.33,
+   "front": true,
+   "tris": 1551
+  },
+  {
+   "x": 0.8020993843640986,
+   "y": 0.375,
+   "z": 1.33,
+   "front": true,
+   "tris": 1560
+  }
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "vertices": 11530,
+   "triangles": 13384,
+   "position": 0,
+   "normal": 69180,
+   "uv": 103772,
+   "index": 149892,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel0",
+   "vertices": 1392,
+   "triangles": 1580,
+   "position": 230196,
+   "normal": 238548,
+   "uv": 242724,
+   "index": 248292,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel1",
+   "vertices": 1409,
+   "triangles": 1563,
+   "position": 257772,
+   "normal": 266228,
+   "uv": 270456,
+   "index": 276092,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel2",
+   "vertices": 1449,
+   "triangles": 1551,
+   "position": 285472,
+   "normal": 294168,
+   "uv": 298516,
+   "index": 304312,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel3",
+   "vertices": 1444,
+   "triangles": 1560,
+   "position": 313620,
+   "normal": 322284,
+   "uv": 326616,
+   "index": 332392,
+   "indexType": "u16"
+  }
+ ],
+ "tailLights": {
+  "x": 0.606,
+  "y": 1.123,
+  "z": -2.255,
+  "w": 0.24,
+  "h": 0.07
+ },
+ "textures": {
+  "color": "color.jpg",
+  "normal": "normal.jpg",
+  "metalRough": "mr.jpg"
+ },
+ "materials": "esd-pbr-1"
+}

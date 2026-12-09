@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="screen-orientation" content="landscape">
+  <title>EXTREME STUNT DRIVER</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <canvas id="game" aria-label="EXTREME STUNT DRIVER game view"></canvas>
+    <div id="nos-vignette"></div>
+
+  <div id="ui">
+    <!-- Boot: shown beneath the SDK loading overlay; visible on its own when offline. -->
+    <section id="boot" class="screen show" aria-live="polite">
+      <div class="boot-logo">
+        <span class="t1">EXTREME</span>
+        <span class="t2">STUNT DRIVER</span>
+      </div>
+      <div class="boot-bar"><div id="boot-fill"></div></div>
+      <div id="boot-status" class="boot-status">Starting engine…</div>
+    </section>
+
+    <!-- Main menu -->
+    <section id="menu" class="screen">
+      <div class="menu-panel">
+        <div class="kicker"><i></i><span id="menu-kicker">EVENT 01 · SPRINT</span></div>
+        <div class="title">
+          <span class="t1">EXTREME</span>
+          <span class="t2">STUNT DRIVER</span>
+        </div>
+        <div class="event">
+          <div class="event-name" id="menu-event-name">Canyon Introduction</div>
+          <div class="event-meta" id="event-meta"><span id="ev-len"></span><span id="ev-cps"></span><span id="ev-jumps"></span></div>
+        </div>
+        <div class="stats">
+          <div><small>STARS</small><b id="stat-stars">0/15</b></div>
+          <div><small>EVENTS</small><b id="stat-events">0/5</b></div>
+          <div><small>BEST AIR</small><b id="stat-air">—</b></div>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-drive" class="btn primary" type="button"><span>RACE</span><svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="btn-garage" class="btn" type="button"><span>GARAGE</span></button>
+          <button id="btn-settings" class="btn" type="button"><span>SETTINGS</span></button>
+        </div>
+      </div>
+      <div class="menu-coins"><div class="coin-chip" aria-label="Coins"><i class="coin"></i><b class="coin-val">0</b></div><small id="menu-car">VOLT R1</small></div>
+      <div class="menu-foot"><span id="version"></span><span id="platform-badge"></span></div>
+    </section>
+
+    <!-- Stage C: event select (World 1 in Phase C1) -->
+    <section id="events" class="screen">
+      <div class="ev-head">
+        <button id="btn-events-back" class="icon-btn" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="ev-world"><small id="ev-world-idx">WORLD 1</small><b id="ev-world-name">DESERT CANYON</b></div>
+        <div class="ev-totals">
+          <div><small>STARS</small><b id="ev-stars">0/15</b></div>
+          <div><small>COMPLETE</small><b id="ev-done">0/5</b></div>
+          <div class="ev-pct"><i id="ev-pct-fill"></i></div>
+        </div>
+        <div class="coin-chip" aria-label="Coins"><i class="coin"></i><b class="coin-val">0</b></div>
+      </div>
+      <div class="ev-list" id="ev-list" role="list"></div>
+      <div class="ev-foot">
+        <div class="ev-blurb" id="ev-blurb"></div>
+        <button id="btn-event-start" class="btn primary" type="button"><span>START EVENT</span><svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </section>
+
+    <!-- Stage C2: garage -->
+    <section id="garage" class="screen">
+      <div class="gar-head">
+        <button id="btn-garage-back" class="icon-btn" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="gar-title"><small>GARAGE</small><b id="gar-owned">1/6 OWNED</b></div>
+        <div class="coin-chip" aria-label="Coins"><i class="coin"></i><b class="coin-val">0</b></div>
+      </div>
+      <div class="gar-mid">
+        <div class="gar-stage">
+          <div class="gar-name"><small id="gar-cls">ALL-ROUNDER</small><b id="gar-name">VOLT R1</b><span id="gar-tag" class="gar-tag"></span></div>
+          <div id="gar-loading" class="gar-loading" hidden>LOADING…</div>
+        </div>
+        <div class="gar-panel">
+          <div class="gar-stats" id="gar-stats"></div>
+          <p class="gar-blurb" id="gar-blurb"></p>
+          <div class="gar-foot">
+            <div class="gar-req" id="gar-req"></div>
+            <button id="btn-gar-action" class="btn primary" type="button"><span id="gar-action-txt">SELECTED</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="gar-list" id="gar-list" role="list"></div>
+      <div id="gar-confirm" class="gar-confirm" hidden>
+        <div class="gar-dialog" role="dialog" aria-modal="true" aria-labelledby="gar-confirm-name">
+          <small>CONFIRM PURCHASE</small>
+          <b id="gar-confirm-name">CAR</b>
+          <p id="gar-confirm-line"></p>
+          <div class="gar-dialog-row">
+            <button id="btn-gar-cancel" class="btn ghost" type="button"><span>CANCEL</span></button>
+            <button id="btn-gar-buy" class="btn primary" type="button"><span id="gar-buy-txt">BUY</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- In-game HUD -->
+    <section id="hud" class="screen">
+      <div id="race" class="race">
+        <div class="race-row">
+          <div class="race-cell"><small>CHECKPOINT</small><b id="race-cp">0/7</b></div>
+          <div class="race-cell main"><small>TIME</small><div class="race-time" id="race-time">0:00.00</div><span id="race-lap" class="race-lap" hidden>LAP 1/2</span><span id="race-pos" class="race-pos" hidden>P4/5</span></div>
+          <div class="race-cell" id="race-best-cell"><small id="race-best-label">BEST</small><b id="race-best">—</b></div>
+        </div>
+        <div class="race-prog"><i id="race-prog"></i></div>
+        <div class="race-split" id="race-split"></div>
+      </div>
+      <div id="lights" class="lights" hidden><i></i><i></i><i></i></div>
+      <div id="countdown" class="countdown"></div>
+      <canvas id="minimap" class="minimap" width="110" height="110"></canvas>
+      <div id="ev-brief" class="ev-brief" aria-live="polite"><small id="ev-brief-head"></small><div id="ev-brief-goals"></div></div>
+      <div class="hud-tr">
+        <button id="btn-respawn" class="icon-btn" type="button" aria-label="Reset car">
+          <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div id="air" class="air">
+        <svg class="attitude" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" class="att-ring"/>
+          <line x1="5" y1="24" x2="43" y2="24" class="att-horizon"/>
+          <g id="att-car">
+            <path d="M11 27 L11 23.5 Q12 21.5 16 21.2 L20.5 17.8 L28.5 17.8 L33 21.2 Q37 21.8 37.5 24.5 L37.5 27 Z" class="att-body"/>
+            <circle cx="16.5" cy="27.5" r="2.6" class="att-wheel"/><circle cx="31.5" cy="27.5" r="2.6" class="att-wheel"/>
+          </g>
+        </svg>
+        <div class="air-txt"><small>AIR</small><span id="air-time">0.0</span>s</div>
+        <b id="air-flips" class="air-flips"></b>
+      </div>
+      <div id="drift" class="drift">
+        <small>DRIFT</small><b id="drift-score">0</b>
+        <div class="drift-bar"><i id="drift-fill"></i></div>
+      </div>
+      <div id="coach" class="coach" role="status" aria-live="polite">
+        <div id="coach-ico" class="coach-ico"></div>
+        <div id="coach-txt" class="coach-txt"></div>
+      </div>
+      <div id="combo" class="combo" aria-live="polite">
+        <div class="combo-row"><small>STUNT</small><b id="combo-pts">0</b></div>
+        <div class="combo-mult" id="combo-mult"><span>COMBO</span><b id="combo-x">×1</b></div>
+        <div class="combo-bar"><i id="combo-fill"></i></div>
+      </div>
+      <div class="speedo">
+        <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">
+          <path class="g-track" pathLength="100" d="M 24.64 95.36 A 50 50 0 1 1 95.36 95.36"/>
+          <path class="g-arc" id="gauge-arc" pathLength="100" d="M 24.64 95.36 A 50 50 0 1 1 95.36 95.36"/>
+        </svg>
+        <div class="speed-num" id="speed">0</div>
+        <div class="speed-meta"><span>KM/H</span><span class="gear">G<b id="gear">1</b></span></div>
+        <div class="speed-bar"><div id="speed-fill"></div></div>
+        <div id="nitro-meter" class="nitro-meter" aria-hidden="true">
+          <span class="nm-label">N<sub>2</sub>O</span>
+          <span class="nm-seg"><i></i></span><span class="nm-seg"><i></i></span><span class="nm-seg"><i></i></span>
+          <kbd class="nm-key">SHIFT</kbd>
+        </div>
+      </div>
+    </section>
+
+    <!-- Touch controls (shown on touch devices while driving) -->
+    <div id="touch" aria-hidden="true">
+      <div id="steer-zone" data-mode="buttons">
+        <div id="steer-left" class="pad steer"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div id="steer-right" class="pad steer"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div id="steer-knob"><div class="knob-dot"></div></div>
+        <div class="drag-label">DRAG TO STEER</div>
+      </div>
+      <!-- NITRO: left thumb, above the steering pads (keeps the centre of the screen clear) -->
+      <div id="btn-nitro" class="pad nitro" aria-label="Nitro">
+        <svg class="nitro-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="45" class="nr-track"/>
+          <circle cx="50" cy="50" r="45" class="nr-fill" id="nitro-ring" pathLength="100"/>
+        </svg>
+        <svg class="nitro-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+        <span>NITRO</span>
+        <em id="nitro-count">0</em>
+      </div>
+      <div class="pedals">
+        <div id="btn-flip-back" class="pad flip back" aria-label="Back flip (in the air)">
+          <svg viewBox="0 0 48 48"><path d="M39 20.5 A16 16 0 0 0 9 20.5" class="fl-arc"/><path d="M5.9 18.7 L7.5 24.6 L12.5 21.1" class="fl-arc"/>
+            <path d="M13 34 L13 31 Q14 29 18 28.8 L21.5 26 L28 26 L31.5 28.8 Q35 29.3 35.5 31.5 L35.5 34 Z" class="fl-car"/></svg>
+          <span>BACK FLIP</span>
+        </div>
+        <div id="btn-flip-front" class="pad flip front" aria-label="Front flip (in the air)">
+          <svg viewBox="0 0 48 48"><path d="M9 20.5 A16 16 0 0 1 39 20.5" class="fl-arc"/><path d="M42.1 18.7 L40.5 24.6 L35.5 21.1" class="fl-arc"/>
+            <path d="M13 34 L13 31 Q14 29 18 28.8 L21.5 26 L28 26 L31.5 28.8 Q35 29.3 35.5 31.5 L35.5 34 Z" class="fl-car"/></svg>
+          <span>FRONT FLIP</span>
+        </div>
+        <div id="btn-brake" class="pad brake">
+          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>BRAKE</span>
+          <em>+ steer = DRIFT</em>
+        </div>
+        <div id="btn-gas" class="pad gas">
+          <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>GAS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <section id="pause" class="screen modal">
+      <div class="panel">
+        <h2>PAUSED</h2>
+        <button id="btn-resume" class="btn primary" type="button"><span>RESUME</span></button>
+        <button id="btn-pause-respawn" class="btn" type="button"><span>RESET CAR</span></button>
+        <button id="btn-pause-settings" class="btn" type="button"><span>SETTINGS</span></button>
+        <button id="btn-menu" class="btn ghost" type="button"><span>MAIN MENU</span></button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="screen modal">
+      <div class="panel results">
+        <div class="res-head"><small id="res-head">DESERT CANYON · EVENT 01</small><h2 id="res-title">FINISH</h2><div id="res-place" class="res-place" hidden>FINISHED 2ND</div></div>
+        <div class="res-hero">
+          <div class="res-main">
+            <div class="res-time" id="res-time">0:00.00</div>
+            <div class="res-best" id="res-best"></div>
+          </div>
+          <div class="res-side">
+            <ul class="res-goals" id="res-goals"></ul>
+            <div class="res-coins" id="res-coins" hidden><i class="coin"></i><b id="res-coins-total">+0</b><span id="res-coins-lines"></span></div>
+          </div>
+        </div>
+        <div class="res-tiles" id="res-tiles"></div>
+        <ol class="res-splits" id="res-splits"></ol>
+        <div class="res-stats" id="res-stats"></div>
+        <div class="res-actions">
+          <button id="btn-res-menu" class="btn ghost" type="button"><span>MENU</span></button>
+          <button id="btn-res-events" class="btn ghost" type="button"><span>EVENTS</span></button>
+          <button id="btn-restart" class="btn" type="button"><span>RETRY</span></button>
+          <button id="btn-res-next" class="btn primary" type="button"><span>NEXT EVENT</span><svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="settings" class="screen modal">
+      <div class="panel wide">
+        <h2>SETTINGS</h2>
+        <div class="row">
+          <label>Sound</label>
+          <div class="seg" data-setting="sound">
+            <button type="button" data-value="true">On</button>
+            <button type="button" data-value="false">Off</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Graphics</label>
+          <div class="seg" data-setting="quality">
+            <button type="button" data-value="auto">Auto</button>
+            <button type="button" data-value="low">Low</button>
+            <button type="button" data-value="medium">Med</button>
+            <button type="button" data-value="high">High</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Touch steering</label>
+          <div class="seg" data-setting="steering">
+            <button type="button" data-value="buttons">Buttons</button>
+            <button type="button" data-value="drag">Drag</button>
+          </div>
+        </div>
+        <div class="keys">
+          <span><kbd>W</kbd><kbd>↑</kbd> Gas</span>
+          <span><kbd>S</kbd><kbd>↓</kbd> Brake / Reverse</span>
+          <span><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd> Steer</span>
+          <span><kbd>S</kbd>/<kbd>Space</kbd> + steer = Drift</span>
+          <span><kbd>Shift</kbd>/<kbd>N</kbd> Nitro</span>
+          <span><kbd>R</kbd> Reset</span>
+          <span><kbd>Esc</kbd> Pause</span>
+          <span class="air-tip">In the air: hold <kbd>E</kbd> front flip · hold <kbd>Q</kbd> back flip · release to land level</span>
+        </div>
+        <div class="touch-keys">Drift: hold <b>BRAKE</b> while steering · In the air: hold <b>FRONT FLIP</b> / <b>BACK FLIP</b>, release to land level · Clean flips &amp; drifts charge <b>NITRO</b> — tap to boost</div>
+        <button id="btn-settings-back" class="btn primary" type="button"><span>DONE</span></button>
+      </div>
+    </section>
+
+    <div id="toasts"></div>
+    <div id="fade"></div>
+
+    <!-- Portrait prompt (mobile): animated phone turning to landscape -->
+    <section id="rotate" aria-live="assertive">
+      <svg class="rot-anim" viewBox="0 0 160 160" aria-hidden="true">
+        <path class="rot-arrow" d="M38 52 A52 52 0 0 1 118 40"/>
+        <path class="rot-arrow head" d="M110 31 L120 41 L106 46"/>
+        <g class="rot-phone">
+          <rect x="52" y="34" width="56" height="92" rx="10" class="ph-body"/>
+          <rect x="57" y="42" width="46" height="76" rx="4" class="ph-screen"/>
+          <g class="ph-game" transform="rotate(-90 80 80)">
+            <rect x="43" y="58" width="74" height="16" class="ph-sky"/>
+            <path d="M80 66 L52 102 L108 102 Z" class="ph-road"/>
+            <path d="M80 66 L79 102 L81 102 Z" class="ph-line"/>
+            <rect x="73.5" y="88" width="13" height="9" rx="2.5" class="ph-car"/>
+          </g>
+        </g>
+        <g class="rot-check"><circle cx="128" cy="124" r="13"/><path d="M121 124 l5 5 l9 -10"/></g>
+      </svg>
+      <h3>TURN YOUR PHONE SIDEWAYS</h3>
+      <p>EXTREME STUNT DRIVER is played in landscape</p>
+    </section>
+
+  </div>
+
+  <noscript><div class="noscript">EXTREME STUNT DRIVER needs JavaScript and WebGL enabled.</div></noscript>
+
+  <!-- Official Playgama Bridge SDK v2.5.0 (unmodified) — must load before the game. -->
+  <script src="playgama-bridge.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

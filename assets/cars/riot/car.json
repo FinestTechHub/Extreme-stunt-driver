@@ -1,0 +1,114 @@
+{
+ "format": "esd-car-1",
+ "source": "drag-racing-muscle-car.glb",
+ "positionScale": 6.820886867885372e-05,
+ "wheelRadius": 0.364,
+ "length": 4.45,
+ "bounds": {
+  "min": [
+   -0.875,
+   0.0,
+   -2.225
+  ],
+  "max": [
+   0.875,
+   1.443,
+   2.225
+  ]
+ },
+ "wheels": [
+  {
+   "x": -0.6263777620750436,
+   "y": 0.418,
+   "z": -1.161,
+   "front": false,
+   "tris": 1312
+  },
+  {
+   "x": 0.6263268858088183,
+   "y": 0.418,
+   "z": -1.161,
+   "front": false,
+   "tris": 1358
+  },
+  {
+   "x": -0.5926305386790329,
+   "y": 0.31,
+   "z": 1.385,
+   "front": true,
+   "tris": 1081
+  },
+  {
+   "x": 0.5868249702027933,
+   "y": 0.31,
+   "z": 1.385,
+   "front": true,
+   "tris": 1042
+  }
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "vertices": 13970,
+   "triangles": 15163,
+   "position": 0,
+   "normal": 83820,
+   "uv": 125732,
+   "index": 181612,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel0",
+   "vertices": 958,
+   "triangles": 1312,
+   "position": 272592,
+   "normal": 278340,
+   "uv": 281216,
+   "index": 285048,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel1",
+   "vertices": 986,
+   "triangles": 1358,
+   "position": 292920,
+   "normal": 298836,
+   "uv": 301796,
+   "index": 305740,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel2",
+   "vertices": 916,
+   "triangles": 1081,
+   "position": 313888,
+   "normal": 319384,
+   "uv": 322132,
+   "index": 325796,
+   "indexType": "u16"
+  },
+  {
+   "name": "wheel3",
+   "vertices": 810,
+   "triangles": 1042,
+   "position": 332284,
+   "normal": 337144,
+   "uv": 339576,
+   "index": 342816,
+   "indexType": "u16"
+  }
+ ],
+ "tailLights": {
+  "x": 0.481,
+  "y": 0.895,
+  "z": -2.255,
+  "w": 0.24,
+  "h": 0.07
+ },
+ "textures": {
+  "color": "color.jpg",
+  "normal": "normal.jpg",
+  "metalRough": "mr.jpg"
+ },
+ "materials": "esd-pbr-1"
+}
