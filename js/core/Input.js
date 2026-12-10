@@ -29,6 +29,7 @@ export class Input {
   #touchFront = new Set();
   #touchBack = new Set();
   #steerPointer = null;
+  #held = new Map(); // fingers on the steering side (id -> x), oldest first
   #dragOriginX = 0;
   #mode = 'buttons';
   #enabled = false;
@@ -177,7 +178,9 @@ export class Input {
     zone.addEventListener('pointerdown', (e) => {
       markTouch(e);
       e.preventDefault();
-      if (!this.#enabled || this.#steerPointer !== null) return;
+      // Buttons: the newest finger wins, so a quick left/right switch is never ignored.
+      if (!this.#enabled || (this.#mode === 'drag' && this.#steerPointer !== null)) return;
+      this.#held.set(e.pointerId, e.clientX);
       this.#steerPointer = e.pointerId;
       try { zone.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
       this.#dragOriginX = e.clientX;
@@ -190,11 +193,19 @@ export class Input {
       this.#updateSteer(e);
     });
     zone.addEventListener('pointermove', (e) => {
+      if (!this.#held.has(e.pointerId)) return;
+      this.#held.set(e.pointerId, e.clientX);
       if (e.pointerId !== this.#steerPointer) return;
       e.preventDefault();
       this.#updateSteer(e);
     });
-    const endSteer = (e) => { if (e.pointerId === this.#steerPointer) this.#releaseSteer(); };
+    const endSteer = (e) => {
+      if (!this.#held.delete(e.pointerId) || e.pointerId !== this.#steerPointer) return;
+      const prev = [...this.#held].pop(); // a finger still held takes over again
+      if (!prev) { this.#releaseSteer(); return; }
+      this.#steerPointer = prev[0];
+      this.#updateSteer({ clientX: prev[1] });
+    };
     zone.addEventListener('pointerup', endSteer);
     zone.addEventListener('pointercancel', endSteer);
     zone.addEventListener('lostpointercapture', endSteer);
@@ -213,9 +224,10 @@ export class Input {
       this.#touchSteer = Math.max(-1, Math.min(1, dx / range));
       if (knob) knob.style.setProperty('--dx', `${this.#touchSteer * range * 0.6}px`);
     } else {
-      const r = zone.getBoundingClientRect();
-      const mid = r.left + r.width / 2;
-      const dead = r.width * 0.04;
+      // Split halfway between the two arrows as drawn (not the middle of the wider touch zone).
+      const l = left.getBoundingClientRect(), r = right.getBoundingClientRect();
+      const mid = (l.left + l.right + r.left + r.right) / 4;
+      const dead = 3;
       this.#touchSteer = e.clientX < mid - dead ? -1 : e.clientX > mid + dead ? 1 : 0;
       left.classList.toggle('on', this.#touchSteer < 0);
       right.classList.toggle('on', this.#touchSteer > 0);
@@ -224,6 +236,7 @@ export class Input {
   }
 
   #releaseSteer() {
+    this.#held.clear();
     this.#steerPointer = null;
     this.#touchSteer = 0;
     const { left, right, knob } = this.#els;
