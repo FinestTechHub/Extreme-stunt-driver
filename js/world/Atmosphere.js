@@ -42,7 +42,7 @@ export function buildAtmosphere(sky, groundAt) {
 
   // ---- sun glare (additive sprite) ----
   const glareTex = radialTex([
-    [0, 'rgba(255,252,240,0.95)'], [0.18, 'rgba(255,238,200,0.55)'],
+    [0, 'rgba(255,240,205,0.95)'], [0.18, 'rgba(255,196,120,0.55)'],
     [0.45, 'rgba(255,214,150,0.16)'], [1, 'rgba(255,200,130,0)'],
   ]);
   const glare = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -113,12 +113,36 @@ export function buildAtmosphere(sky, groundAt) {
   haze.frustumCulled = false;
   haze.renderOrder = 29;
 
+  // ---- airborne dust: a box of motes that wraps around the camera (one draw call) ----
+  const dust = new Float32Array(260 * 3);
+  for (let i = 0; i < dust.length; i++) dust[i] = (Math.abs(Math.sin(i * 91.7) * 43758.5453) % 1) * 60;
+  const motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dust, 3)), new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 } },
+    vertexShader: `
+      uniform float uT;
+      varying float vA;
+      void main() {
+        vec3 p = mod(position + vec3(uT * 0.7, 0.0, uT * 0.25) - cameraPosition + 30.0, 60.0) - 30.0 + cameraPosition;
+        p.y = cameraPosition.y - 3.0 + position.y * 0.14;
+        vec4 mv = viewMatrix * vec4(p, 1.0);
+        gl_PointSize = clamp(55.0 / -mv.z, 1.0, 3.5);
+        vA = smoothstep(2.0, 7.0, -mv.z) * (1.0 - smoothstep(18.0, 30.0, -mv.z));
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vA;
+      void main() { gl_FragColor = vec4(1.0, 0.76, 0.45, vA * 0.5 * (1.0 - smoothstep(0.2, 0.5, length(gl_PointCoord - 0.5)))); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  motes.frustumCulled = false;
+
   const group = new THREE.Group();
-  group.add(haze, glare);
+  group.add(haze, glare, motes);
   group.name = 'Atmosphere';
 
   /** Per-frame: keep the glare parked in the sun direction from the camera. */
   const update = (cameraPos) => {
+    motes.material.uniforms.uT.value = (performance.now() / 1000) % 600;
     glare.position.set(
       cameraPos.x + sunDir.x * 900,
       cameraPos.y + sunDir.y * 900,
@@ -130,7 +154,7 @@ export function buildAtmosphere(sky, groundAt) {
   /** Quality tier: low hides the layer, medium halves it, high gets everything. */
   const setTier = (tier) => {
     const v = tier === 'high' ? 1 : tier === 'medium' ? 0.55 : 0;
-    haze.visible = glare.visible = v > 0;
+    haze.visible = glare.visible = motes.visible = v > 0;
     hazeMat.uniforms.uGain.value = v;
     glare.material.opacity = 0.85 * v;
   };

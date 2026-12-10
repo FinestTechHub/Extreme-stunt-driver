@@ -27,7 +27,7 @@ export const CANYON_POINTS = [
   [-115, 25, 1625], [40, 25, 1670], [210, 25, 1675], [380, 25, 1660], [530, 25, 1620], [660, 24, 1570],
 ];
 
-export const ROAD = { halfWidth: 5, shoulder: 2, barrier: 8, apron: 40, washDepth: 7 };
+export const ROAD = { halfWidth: 6.5, shoulder: 2, barrier: 9.5, apron: 40, washDepth: 7 };
 
 /**
  * Stunt features, by distance along the road (s, metres).

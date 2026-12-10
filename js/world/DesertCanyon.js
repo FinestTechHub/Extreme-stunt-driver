@@ -80,9 +80,9 @@ export async function createDesertCanyon(o = {}) {
   ]);
   const mats = {
     // Albedo comes from the colour-graded textures (tools/assets/build-textures.py); colour = 1.
-    road: new THREE.MeshStandardMaterial({ map: aCol, normalMap: aNrm, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.88, metalness: 0, vertexColors: true, envMapIntensity: 0.45 }),
-    sand: new THREE.MeshStandardMaterial({ map: sCol, normalMap: sNrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 1, metalness: 0, vertexColors: true, envMapIntensity: 0.5 }),
-    rock: new THREE.MeshStandardMaterial({ map: rCol, normalMap: rNrm, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.93, metalness: 0, vertexColors: true, envMapIntensity: 0.55 }),
+    road: new THREE.MeshStandardMaterial({ map: aCol, normalMap: aNrm, normalScale: new THREE.Vector2(0.7, 0.7), roughness: 1.35, roughnessMap: aNrm, metalness: 0, vertexColors: true, envMapIntensity: 0.75 }),
+    sand: new THREE.MeshStandardMaterial({ map: sCol, normalMap: sNrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 1.85, roughnessMap: sNrm, metalness: 0, vertexColors: true, envMapIntensity: 0.5 }),
+    rock: new THREE.MeshStandardMaterial({ map: rCol, normalMap: rNrm, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1.65, roughnessMap: rNrm, metalness: 0, vertexColors: true, envMapIntensity: 0.55 }),
     farSand: new THREE.MeshStandardMaterial({ map: sCol, roughness: 1, metalness: 0, envMapIntensity: 0.5, vertexColors: true }),
     rail: new THREE.MeshStandardMaterial({ color: 0x9aa0a4, metalness: 0.5, roughness: 0.55 }),   // weathered galvanised steel
     pebble: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.98, metalness: 0, vertexColors: true }),
@@ -90,18 +90,24 @@ export async function createDesertCanyon(o = {}) {
     ramp: new THREE.MeshStandardMaterial({ map: aCol, roughness: 0.85, metalness: 0, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.5 }),
   };
 
+  // Warm sunlit rim on cliff edges and boulders.
+  mats.rock.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += vec3(0.55, 0.22, 0.07) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * 0.35;`);
+  };
+
   // ------------------------------------------------------------- sky + light
   // With an HDRI the image-based light is the ambient term; the hemisphere light is only a weak fill.
   const skyDome = sky ? null : buildSky();
   if (skyDome) group.add(skyDome);
-  const hemi = new THREE.HemisphereLight(0xc4d8f2, 0xb98d5e, sky ? 0.18 : 1.05);
+  const hemi = new THREE.HemisphereLight(0x9189e0, 0x8a5636, sky ? 0.5 : 1.05);
   group.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0dc, sky ? sky.meta.sunIntensity : 2.7);
+  const sun = new THREE.DirectionalLight(0xffbd73, sky ? sky.meta.sunIntensity : 2.7);
   sun.position.copy(SUN_DIR).multiplyScalar(60);
-  sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
-  sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+  sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
+  sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 140;
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.08;
   group.add(sun, sun.target);
   const fog = sky ? new THREE.Fog(sky.fogColor.clone(), 140, 1400) : new THREE.Fog(FOG, 160, 1150);
 
@@ -133,7 +139,7 @@ export async function createDesertCanyon(o = {}) {
     ch.terrain = new THREE.Mesh(buildTerrain(road, rows(4)), mats.sand);
     ch.group.add(ch.road, ch.terrain);
     const wg = buildWalls(road, rows(2.5));
-    if (wg) { ch.walls = new THREE.Mesh(wg, mats.rock); ch.group.add(ch.walls); }
+    if (wg) { ch.walls = new THREE.Mesh(wg, mats.rock); ch.walls.castShadow = ch.walls.receiveShadow = true; ch.group.add(ch.walls); }
     ch.road.receiveShadow = ch.terrain.receiveShadow = true;
     wroot.add(ch.group, ch.props);
     chunks.push(ch);
@@ -202,10 +208,13 @@ export async function createDesertCanyon(o = {}) {
         sun.target.position.copy(focus);
         sun.position.copy(focus).addScaledVector(SUN_DIR, 60);
       }
+      // Far, higher stretches of the loop would be seen from underneath (floating edges and rocks): hide them.
+      const carS = focus ? active.road.toLocal(focus.x, focus.z, {}).lz : 0;
       for (const ch of active.chunks) {
+        const under = focus && ch.center.y - focus.y > 12 && Math.min(Math.abs(ch.s0 - carS), Math.abs(ch.s1 - carS)) > 300;
         const d = Math.max(0, Math.hypot(cameraPos.x - ch.center.x, cameraPos.z - ch.center.z) - CHUNK / 2);
-        ch.group.visible = d < VIEW_DIST;
-        ch.props.visible = d < PROP_DIST;
+        ch.group.visible = d < VIEW_DIST && !under;
+        ch.props.visible = d < PROP_DIST && !under;
       }
     },
     /** Shadows only on medium/high: one directional light, car casters only. */
@@ -262,15 +271,16 @@ function buildRoad(road, rows) {
   const hw = road.halfWidth, e = road.edge;
   const L = {}, N = {};
   const PAINT = [7.2, 7.2, 7.0], YELLOW = [8.6, 6.4, 1.6], GRAVEL = [1.75, 1.5, 1.2], ASPH = [1.0, 1.0, 1.0];
-  const WEAR = [0.78, 0.78, 0.8];                       // darkened wheel paths (per-lane tyre polish)
+  const WEAR = [0.74, 0.74, 0.77];
+  const DUST = [1.45, 1.22, 0.95]; // sand blown onto the road edges                       // darkened wheel paths (per-lane tyre polish)
   // Cross-section columns (lateral d, colour, isWear) — duplicated at colour changes so paint edges are crisp.
   // Wear band edges get a per-row lateral wobble so the strips weave like real traffic wear.
   const wIn = hw * 0.39, wOut = hw * 0.59;
   const cols = [
-    [-e, GRAVEL, 0], [-hw - 0.15, GRAVEL, 0], [-hw - 0.15, PAINT, 0], [-hw + 0.1, PAINT, 0], [-hw + 0.1, ASPH, 0],
+    [-e, GRAVEL, 0], [-hw - 0.15, GRAVEL, 0], [-hw - 0.15, PAINT, 0], [-hw + 0.1, PAINT, 0], [-hw + 0.1, DUST, 0], [-hw + 1.2, ASPH, 0],
     [-wOut, ASPH, 0], [-wOut, WEAR, 1], [-wIn, WEAR, 1], [-wIn, ASPH, 0], [-0.12, ASPH, 0],
     [0.12, ASPH, 0], [wIn, ASPH, 0], [wIn, WEAR, 1], [wOut, WEAR, 1], [wOut, ASPH, 0],
-    [hw - 0.1, ASPH, 0], [hw - 0.1, PAINT, 0], [hw + 0.15, PAINT, 0], [hw + 0.15, GRAVEL, 0], [e, GRAVEL, 0],
+    [hw - 1.2, ASPH, 0], [hw - 0.1, DUST, 0], [hw - 0.1, PAINT, 0], [hw + 0.15, PAINT, 0], [hw + 0.15, GRAVEL, 0], [e, GRAVEL, 0],
   ];
   // All consecutive column pairs — the duplicated columns are crisp colour-change edges; every
   // pair must be emitted (zero-width ones draw nothing) or the wear wobble would open seams.
@@ -341,6 +351,26 @@ function buildRoad(road, rows) {
     }
   }
 
+  // Skid marks: pairs of fading tyre tracks scattered along the road.
+  for (let k = Math.ceil(rows[0] / 85); k * 85 + 18 <= rows[rows.length - 1]; k++) {
+    const start = k * 85, lane = (hash(k) - 0.5) * hw, drift = (hash(k + 9) - 0.5) * 2.4;
+    if (road.inGap(start) || road.inGap(start + 18)) continue;
+    for (const tyre of [-0.8, 0.8]) {
+      const b0 = pos.length / 3;
+      for (let j = 0; j <= 8; j++) {
+        const s = start + j * 2.25, t = j / 8, dark = 1 - 0.55 * Math.sin(Math.PI * t);
+        road.frameAt(s, frame);
+        for (const w of [-0.14, 0.14]) {
+          const d = lane + tyre + drift * t * t + w;
+          road.toLocal(frame.x - frame.tz * d, frame.z + frame.tx * d, L);
+          road.normalAt(L, N);
+          pos.push(L.wx, (road.heightAt(L) ?? frame.y) + 0.012, L.wz); nrm.push(N.x, N.y, N.z); col.push(dark, dark, dark); uv.push(d / 5, s / 5);
+        }
+        if (j) { const a = b0 + (j - 1) * 2, b = a + 2; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      }
+    }
+  }
+
   // Centre dashes: 3 m painted every 9 m, separate quads 1 cm above the asphalt (same draw call).
   const s0 = rows[0], s1 = rows[rows.length - 1];
   for (let ds = Math.ceil(s0 / 9) * 9; ds + 3 <= s1; ds += 9) {
@@ -370,7 +400,7 @@ function buildRoad(road, rows) {
 function buildTerrain(road, rows) {
   const pos = [], uv = [], col = [], idx = [];
   const e = road.edge;
-  const D = [e, e + 1, e + 3, e + 6, e + 10, e + 16, e + 24, e + 33, 40, 60, 90, 130];
+  const D = [e, e + 1, e + 3, e + 6, e + 10, e + 16, e + 24, e + 30, 40, 60, 90, 130];
   const L = {}, frame = {};
   const nc = D.length * 2;
   for (let r = 0; r < rows.length; r++) {
@@ -487,7 +517,7 @@ function buildWalls(road, rows) {
         else { d0 = reach + 2; ph = -6 / Math.max(H, 1); cw = 0; }        // skirt, buried below the sand
         const fine = (vnoise(s / 2.2 + k * 1.9, so + k) - 0.5) * 0.7;
         const crag = (big + mid + fine) * cw;
-        const d = d0 + crag + (1 - f) * 3;
+        const d = d0 + crag + (1 - f) * 3 + (road.halfWidth - 5);
         const x = frame.x + rx * d * side, z = frame.z + rz * d * side;
         const jag = (vnoise(s / 4 + k, so + 2.2) - 0.5) * 1.4 * cw; // uneven ledge/top heights
         const y = ground - 0.5 + H * ph + (k > 0 ? jag : 0);
@@ -498,7 +528,7 @@ function buildWalls(road, rows) {
         const strata = 0.9 + 0.1 * Math.sin(hy * 1.15 + vnoise(s / 40 + so, 2) * 4) + 0.05 * Math.sin(hy * 3.7 + 1.3);
         const streak = Math.pow(vnoise(s / 1.6 + so * 7, 9.1), 3) * smooth(0.15, 0.9, ph) * (ph < 1 ? 0.42 : 0.1);
         const dust = k < 3 ? 0.06 : k >= P.length + 3 ? 0.05 * (k - P.length - 2) : 0;   // talus + outer scree
-        const tone = strata * (1 - streak) + dust;
+        const tone = (strata * (1 - streak) + dust) * (0.6 + 0.4 * smooth(0, 7, hy)); // darker at the foot
         const warm = 0.98 + 0.06 * vnoise(s / 55 + so, 4.4);
         col.push(tone * warm, tone * (0.98 + 0.02 * strata), tone * (0.96 - 0.04 * (warm - 1)));
       }
@@ -603,10 +633,10 @@ function buildVegetation(road, chunks) {
       road.frameAt(s + hash(seed) * 5, f);
       for (const side of [-1, 1]) {
         seed++;
-        const d = 9.8 + hash(seed * 3) * 30;               // terrain tracks heightAt exactly to 40 m
+        const d = 9.8 + (road.halfWidth - 5) + hash(seed * 3) * 28;               // terrain tracks heightAt exactly to 40 m
         const x = f.x - f.tz * d * side, z = f.z + f.tx * d * side;
         road.toLocal(x, z, L);
-        if (L.seg < 0 || Math.abs(L.lx) < 9.2) continue;
+        if (L.seg < 0 || Math.abs(L.lx) < road.halfWidth + 4.2) continue;
         const y = road.heightAt(L);
         if (y === null) continue;
         const cluster = vnoise(x / 15 + 7, z / 15 - 4);    // shrubs grow in dry patches
@@ -671,11 +701,11 @@ function buildRocksAndRails(road, chunks, rockGeo, mats) {
         seed++;
         if (hash(seed) < 0.45) continue;
         const side = hash(seed * 3) < 0.5 ? -1 : 1;
-        const d = canyon > 0.5 ? 9.6 + hash(seed * 5) * 1.6 : 13 + hash(seed * 7) * 55;
+        const d = canyon > 0.5 ? road.halfWidth + 4.6 + hash(seed * 5) * 1.6 : 13 + hash(seed * 7) * 55;
         road.frameAt(s + hash(seed * 11) * 9, f0);
         const x = f0.x - f0.tz * d * side, z = f0.z + f0.tx * d * side;
         road.toLocal(x, z, L);
-        if (L.seg < 0 || Math.abs(L.lx) < 9.4) continue;
+        if (L.seg < 0 || Math.abs(L.lx) < road.halfWidth + 4.4) continue;
         const y = road.heightAt(L);
         if (y === null) continue;
         const r = canyon > 0.5 ? 0.5 + hash(seed * 13) * 0.9 : 0.4 + Math.pow(hash(seed * 13), 2.2) * 3.2;

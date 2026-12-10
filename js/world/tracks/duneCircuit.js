@@ -16,7 +16,7 @@ export const CIRCUIT_POINTS = [
   [1300, 5, 1960], [1180, 4, 1880], [1090, 4, 1720], [1040, 4, 1540], [1075, 3, 1360], [1120, 3, 1170],
 ];
 
-export const ROAD = { halfWidth: 5, shoulder: 2, barrier: 8, apron: 40, washDepth: 7 };
+export const ROAD = { halfWidth: 6.5, shoulder: 2, barrier: 9.5, apron: 40, washDepth: 7 };
 
 /** No jumps on the circuit — it is the drift/race venue. */
 export const FEATURES = [];
