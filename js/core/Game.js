@@ -1014,7 +1014,7 @@ export class Game {
     if (this.state === 'driving') {
       const v = this.vehicle;
       this.#updateTyreFx(dt);
-      this.ui.updateHUD(Math.abs(v.forwardSpeed) * 3.6, v.gear, Math.abs(v.forwardSpeed) / v.spec.maxSpeed);
+      this.ui.updateHUD(Math.abs(v.forwardSpeed) * 3.6, v.gear, Math.abs(v.forwardSpeed) / v.spec.maxSpeed, v.rpm);
       const flying = !v.grounded && !v.wrecked;
       this.ui.setAirborne(flying && v.airTime > 0.05);
       if (flying && v.airTime > 0.35) {

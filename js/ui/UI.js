@@ -12,6 +12,7 @@ export class UI {
   #hud = {};
   #lastSpeed = -1;
   #lastGear = -1;
+  #lastRpm = -1;
   #map = null;
   #airOn = false;
   #driftOn = false;
@@ -37,6 +38,16 @@ export class UI {
       racePos: $('race-pos'), lights: $('lights'), map: $('minimap'),
     };
     this.touch = $('touch');
+    // Rev-counter numbers 0-9 (x1000) around the dial; 8 and 9 are the redline.
+    const dial = document.querySelector('.gauge');
+    for (let k = 0; dial && k <= 9; k++) {
+      const a = (135 + k * 30) * Math.PI / 180, t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', (60 + 39.5 * Math.cos(a)).toFixed(1));
+      t.setAttribute('y', (62.5 + 39.5 * Math.sin(a)).toFixed(1));
+      t.setAttribute('class', k >= 8 ? 'g-num red' : 'g-num');
+      t.textContent = k;
+      dial.appendChild(t);
+    }
     window.addEventListener('resize', () => { if (this.#coachId) this.#placeCoach(); });
     this.rotateEl = $('rotate');
     this.fadeEl = $('fade');
@@ -247,6 +258,7 @@ export class UI {
   setBrief(head, goals) {
     const el = $('ev-brief');
     if (!head) { el.classList.remove('on'); return; }
+    $('race-badge').textContent = head.replace('·', '•'); // stays on the HUD for the whole race
     $('ev-brief-head').textContent = head;
     $('ev-brief-goals').innerHTML = goals.map((g) => `<span class="${g.done ? 'done' : ''}"><i class="st${g.done ? ' on' : ''}"></i>${g.label.replace(/[&<>"]/g, '')}</span>`).join('');
     el.classList.add('on');
@@ -278,14 +290,20 @@ export class UI {
   // ---------- HUD ----------
   setTouchVisible(on) { this.touch.classList.toggle('show', on); }
 
-  updateHUD(kmh, gear, speedN) {
+  updateHUD(kmh, gear, speedN, rpm = speedN) {
     const s = Math.round(kmh);
     if (s !== this.#lastSpeed) {
       this.#lastSpeed = s;
       this.#hud.speed.textContent = String(s);
       const pct = Math.min(100, speedN * 100);
       this.#hud.fill.style.width = `${pct.toFixed(1)}%`;
-      if (this.#hud.arc) this.#hud.arc.style.strokeDashoffset = (100 - pct).toFixed(1);
+    }
+    // The arc is a rev counter: full scale 9,000 RPM, redline above 8,000.
+    const revs = Math.round(Math.max(0, Math.min(1, rpm)) * 100);
+    if (revs !== this.#lastRpm && this.#hud.arc) {
+      this.#lastRpm = revs;
+      this.#hud.arc.style.strokeDashoffset = String(100 - revs);
+      this.#hud.speedo.classList.toggle('redline', revs * 90 > 8000);
     }
     if (gear !== this.#lastGear) { this.#lastGear = gear; this.#hud.gear.textContent = String(gear); }
   }
@@ -404,7 +422,8 @@ export class UI {
     this.#hud.raceCp.textContent = `${cp}/${total}`;
     this.#hud.raceBest.textContent = bestText;
     const lb = $('race-best-label');
-    if (lb && lb.textContent !== label) lb.textContent = label;
+    const title = label === 'LIMIT' ? 'TIME LIMIT' : label;
+    if (lb && lb.textContent !== title) lb.textContent = title;
     if (this.#hud.raceProg) this.#hud.raceProg.style.width = `${total ? (cp / total) * 100 : 0}%`;
   }
   setSplit(text, good) {
@@ -505,6 +524,9 @@ export class UI {
     $('results').classList.toggle('failed', !!failed);
     $('res-goals').innerHTML = goals.map((g) => `<li class="${g.done ? 'done' : ''}${g.isNew ? ' new' : ''}"><i class="st${g.done ? ' on' : ''}"></i>`
       + `<span>${String(g.label).replace(/[&<>"]/g, '')}</span>${g.isNew ? '<em>NEW</em>' : ''}</li>`).join('');
+    const rating = $('res-rating'), won = goals.filter((g) => g.done).length;
+    rating.hidden = failed || !goals.length;
+    rating.innerHTML = goals.map((_, i) => `<i class="st${i < won ? ' on' : ''}" style="animation-delay:${0.15 + i * 0.18}s"></i>`).join('');
     $('btn-res-next').hidden = !next;
     $('btn-restart').classList.toggle('primary', !next);
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

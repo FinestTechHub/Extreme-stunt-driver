@@ -113,6 +113,7 @@
     <!-- In-game HUD -->
     <section id="hud" class="screen">
       <div id="race" class="race">
+        <div id="race-badge" class="race-badge"></div>
         <div class="race-row">
           <div class="race-cell"><small>CHECKPOINT</small><b id="race-cp">0/7</b></div>
           <div class="race-cell main"><small>TIME</small><div class="race-time" id="race-time">0:00.00</div><span id="race-lap" class="race-lap" hidden>LAP 1/2</span><span id="race-pos" class="race-pos" hidden>P4/5</span></div>
@@ -177,8 +178,8 @@
     <!-- Touch controls (shown on touch devices while driving) -->
     <div id="touch" aria-hidden="true">
       <div id="steer-zone" data-mode="buttons">
-        <div id="steer-left" class="pad steer"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div id="steer-right" class="pad steer"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div id="steer-left" class="pad steer"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div id="steer-right" class="pad steer"><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div id="steer-knob"><div class="knob-dot"></div></div>
         <div class="drag-label">DRAG TO STEER</div>
       </div>
@@ -204,12 +205,12 @@
           <span>FRONT FLIP</span>
         </div>
         <div id="btn-brake" class="pad brake">
-          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M5 6l7 6 7-6M5 13l7 6 7-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>BRAKE</span>
           <em>+ steer = DRIFT</em>
         </div>
         <div id="btn-gas" class="pad gas">
-          <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M5 12l7-6 7 6M5 19l7-6 7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>GAS</span>
         </div>
       </div>
@@ -229,7 +230,7 @@
     <!-- Results -->
     <section id="results" class="screen modal">
       <div class="panel results">
-        <div class="res-head"><small id="res-head">DESERT CANYON · EVENT 01</small><h2 id="res-title">FINISH</h2><div id="res-place" class="res-place" hidden>FINISHED 2ND</div></div>
+        <div class="res-head"><small id="res-head">DESERT CANYON · EVENT 01</small><h2 id="res-title">FINISH</h2><div id="res-place" class="res-place" hidden>FINISHED 2ND</div><div id="res-rating" class="res-rating" hidden></div></div>
         <div class="res-hero">
           <div class="res-main">
             <div class="res-time" id="res-time">0:00.00</div>
