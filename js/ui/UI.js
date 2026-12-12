@@ -84,6 +84,8 @@ export class UI {
     bind('btn-res-menu', 'menu');
     bind('btn-res-events', 'events');
     bind('btn-res-next', 'next');
+    bind('btn-res-ad', 'adBonus');
+    bind('btn-gar-ad', 'adGarage');
     bind('btn-events-back', 'eventsBack');
     bind('btn-event-start', 'eventStart');
     bind('btn-garage', 'garage');
@@ -151,7 +153,7 @@ export class UI {
 
   /** Menu card: the currently selected event. */
   setMenuEvent({ kicker, name }) {
-    $('menu-kicker').textContent = kicker;
+    $('menu-kicker').textContent = kicker.replace('·', '•');
     $('menu-event-name').textContent = name;
   }
 
@@ -276,7 +278,8 @@ export class UI {
   }
   setFooter(version, platform) {
     $('version').textContent = `v${version}`;
-    $('platform-badge').textContent = platform;
+    // The platform name is a developer aid: visible only with ?dev in the address.
+    $('platform-badge').textContent = /[?&]dev\b/.test(location.search) ? platform : '';
   }
 
   // ---------- Settings ----------
@@ -509,7 +512,10 @@ export class UI {
    */
   setLimitWarn(on) { $('race-best-cell').classList.toggle('warn', !!on); }
 
-  showResults({ time, best, pb, splits, stats = '', tiles = [], title, head = '', bestLine = null, goals = [], next = false, failed = false, coins = null, place = 0 }) {
+  /** Show or hide an ad button or the ad blocker. */
+  $ad(id, on) { $(id).hidden = !on; }
+
+  showResults({ adBonus = 0, time, best, pb, splits, stats = '', tiles = [], title, head = '', bestLine = null, goals = [], next = false, failed = false, coins = null, place = 0 }) {
     $('res-title').textContent = title || (pb ? 'NEW PERSONAL BEST!' : 'FINISH');
     $('res-head').textContent = head;
     // V3: rival finish position ("FINISHED 2ND"), hidden when the event has no bots.
@@ -527,6 +533,8 @@ export class UI {
     const rating = $('res-rating'), won = goals.filter((g) => g.done).length;
     rating.hidden = failed || !goals.length;
     rating.innerHTML = goals.map((_, i) => `<i class="st${i < won ? ' on' : ''}" style="animation-delay:${0.15 + i * 0.18}s"></i>`).join('');
+    this.$ad('btn-res-ad', adBonus > 0);
+    $('btn-res-ad').querySelector('span').textContent = `AD · +${adBonus.toLocaleString('en-US')}`;
     $('btn-res-next').hidden = !next;
     $('btn-restart').classList.toggle('primary', !next);
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

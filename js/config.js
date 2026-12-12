@@ -173,6 +173,11 @@ export const ADS = Object.freeze({
   minSessionSecondsBeforeInterstitial: 180,
   minSecondsBetweenInterstitials: 90,
   loadingTimeoutMs: 15000,
+  rewardedCooldownSec: 150,   // the offer stays hidden this long after a watched ad
+  garageCoins: 150,
+  // CrazyGames Basic Launch has ads switched off and rejects ad buttons that do nothing.
+  // Keep false for that upload; set true once the game is accepted into Full Launch.
+  crazyFullLaunch: false,
 });
 
 export const DEFAULT_SETTINGS = Object.freeze({

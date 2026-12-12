@@ -45,7 +45,7 @@ export const EVENTS = Object.freeze([
   {
     id: 'dc2', world: 'desert', n: 2, name: 'Dune Circuit', mode: 'race', difficulty: 2,
     blurb: 'Three flying laps of the 3.2 km desert speedway. Brake + steer to drift the bowl — style pays.',
-    track: 'circuit', laps: 3,
+    track: 'circuit', laps: 3, lapKm: 3.2,
     layout: { start: 20, finish: 0, checkpoints: [800, 1600, 2400] },
     bots: 4, rivals: ['rookie', 'average', 'elite', 'skilled'],
     goals: [{ type: 'finish' }, { type: 'drift', min: 4500 }, { type: 'time', max: 268.0 }],

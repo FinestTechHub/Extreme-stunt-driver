@@ -92,6 +92,7 @@
           <p class="gar-blurb" id="gar-blurb"></p>
           <div class="gar-foot">
             <div class="gar-req" id="gar-req"></div>
+            <button id="btn-gar-ad" class="btn ad-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4z" fill="currentColor"/></svg><span>AD · +150 COINS</span></button>
             <button id="btn-gar-action" class="btn primary" type="button"><span id="gar-action-txt">SELECTED</span></button>
           </div>
         </div>
@@ -245,6 +246,7 @@
         <ol class="res-splits" id="res-splits"></ol>
         <div class="res-stats" id="res-stats"></div>
         <div class="res-actions">
+          <button id="btn-res-ad" class="btn ad-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v12H3zM15 10l6-4v12l-6-4z" fill="currentColor"/></svg><span></span></button>
           <button id="btn-res-menu" class="btn ghost" type="button"><span>MENU</span></button>
           <button id="btn-res-events" class="btn ghost" type="button"><span>EVENTS</span></button>
           <button id="btn-restart" class="btn" type="button"><span>RETRY</span></button>
@@ -326,5 +328,6 @@
   <!-- Official Playgama Bridge SDK v2.5.0 (unmodified) — must load before the game. -->
   <script src="playgama-bridge.js"></script>
   <script type="module" src="js/main.js"></script>
+  <div id="ad-block" class="ad-block" hidden>LOADING AD…</div>
 </body>
 </html>

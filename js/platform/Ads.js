@@ -16,6 +16,7 @@ import { bridgeAdapter } from './BridgeAdapter.js';
 
 class Ads {
   #busy = false;
+  #rewardReadyAt = 0;
   #lastInterstitialAt = 0;
   #sessionStart = performance.now();
   #hooks = { onAdStart: () => {}, onAdEnd: () => {} };
@@ -27,6 +28,12 @@ class Ads {
   get isRewardedSupported() { const a = bridgeAdapter.advertisement; return !!a && a.isRewardedSupported === true; }
   get interstitialState() { const a = bridgeAdapter.advertisement; return a ? a.interstitialState : 'unavailable'; }
   get rewardedState() { const a = bridgeAdapter.advertisement; return a ? a.rewardedState : 'unavailable'; }
+
+  /** Show a "watch for coins" button only when it can actually do something. */
+  get canOfferReward() {
+    if (bridgeAdapter.platformId === 'crazy_games' && !ADS.crazyFullLaunch) return false;
+    return this.isRewardedSupported && performance.now() >= this.#rewardReadyAt;
+  }
 
   /** Our own retention policy, layered on top of SDK delays. */
   get interstitialPolicyAllows() {
@@ -55,7 +62,13 @@ class Ads {
   /** @returns {Promise<boolean>} true ONLY if the SDK reported the 'rewarded' state. */
   showRewarded(placement = ADS.rewardedPlacement) {
     if (this.#busy || !this.isRewardedSupported) return Promise.resolve(false);
-    return this.#run('rewarded', placement).then((r) => r === 'rewarded');
+    return this.#run('rewarded', placement).then((r) => {
+      if (r !== 'rewarded') return false;
+      const now = performance.now();
+      this.#rewardReadyAt = now + ADS.rewardedCooldownSec * 1000;
+      this.#lastInterstitialAt = now; // never follow a watched ad with a forced one
+      return true;
+    });
   }
 
   #run(kind, placement) {

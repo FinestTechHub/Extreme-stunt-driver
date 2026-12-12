@@ -954,3 +954,42 @@ body.touch-device .pad.nitro { top: calc(var(--sa-t) + 130px); left: calc(var(--
 .speed-num { font-size: calc(var(--u) * 8.2); }
 .speed-meta { top: 61%; }
 .pad.nitro .nitro-ring { width: calc(100% + 6px); height: calc(100% + 6px); inset: -3px; }
+/* Phase 4: smaller, lower dial on touch screens so it no longer hides the car. */
+body.touch-device .speedo { width: calc(var(--u) * 25); height: calc(var(--u) * 25); min-width: calc(var(--u) * 25); bottom: calc(var(--sa-b) + 2px); }
+body.touch-device .speed-num { font-size: calc(var(--u) * 6.8); }
+
+/* Rewarded-ad buttons (video icon makes it clear an ad plays) and the ad blocker */
+.ad-btn { align-self: center; gap: 8px; border: 1px solid var(--text-gold); color: var(--text-gold); }
+.ad-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.ad-btn[hidden], .ad-block[hidden] { display: none; }
+.res-actions + .ad-btn, .ad-btn + .res-actions { margin-top: 6px; }
+.ad-block { position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center; background: rgba(6,7,10,.82); font-weight: 800; letter-spacing: .2em; }
+
+/* Result buttons stay on screen however tall the summary is. */
+.res-actions { position: sticky; bottom: 0; z-index: 3; padding: 6px 0 2px; background: rgba(14,16,22,.97); }
+.ad-btn { white-space: nowrap; }
+.gar-foot { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+.gar-foot > :first-child { flex: 1 1 100%; }
+@media (max-height: 480px) { .res-rating { font-size: 20px; margin-top: 0; } }
+
+/* ==== PHASE 5: menu, event cards, garage showroom ==== */
+#platform-badge:empty { display: none; }
+.menu-actions .btn, .res-actions .btn { box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18); }
+.menu-actions .btn:active, .res-actions .btn:active { transform: translateY(2px) scale(.97); box-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 15px var(--neon-red); }
+.kicker, .kicker span { font-size: max(10px, calc(var(--u) * 1.7)); }
+.stats small { font-size: max(9px, calc(var(--u) * 1.6)); }
+.event-meta { font-size: max(9.5px, calc(var(--u) * 1.6)); letter-spacing: .12em; }
+.ev-card { background: linear-gradient(165deg, var(--card-bg), var(--glass-bg)); box-shadow: inset 0 0 0 1px var(--glass-border), inset 0 1px 0 rgba(255,255,255,.12); }
+.ev-n::before { content: "EVENT"; display: block; font-size: 9px; letter-spacing: .22em; color: var(--txt-2); font-weight: 800; }
+.ev-card.sel .ev-n { color: var(--text-gold); }
+.gs-bar i.on { background: linear-gradient(90deg, #ff5266, var(--neon-red)); box-shadow: 0 0 8px rgba(255,42,68,.85); }
+.gar-card > :last-child:not(b) { padding: 1px 8px; border-radius: 3px; font-size: max(9.5px, 2.4vh);
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.06) 55%, rgba(255,255,255,.16)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 1px 2px rgba(0,0,0,.5); }
+.ev-top { flex-wrap: wrap; row-gap: 2px; }
+.ev-mode { white-space: nowrap; letter-spacing: .08em; }
+.ev-top { align-items: flex-end; }
+.ev-top { position: relative; }
+.ev-top .ev-mode { position: absolute; right: 0; top: 0; }
+.ev-top { display: grid !important; grid-template-columns: auto 1fr; align-items: start; }
+.ev-top .ev-mode { position: static !important; justify-self: end; }
+.ev-n { padding-right: 14px; }

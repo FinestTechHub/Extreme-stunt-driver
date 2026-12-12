@@ -31,7 +31,8 @@ function roundedShadowTexture() {
       const u = (x + 0.5) / W - 0.5, v = (y + 0.5) / H - 0.5;
       const qx = Math.abs(u) - (hx - rad), qy = Math.abs(v) - (hy - rad);
       const out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad;
-      const a = clamp(0.5 - out / soft, 0, 1);
+      let a = clamp(0.5 - out / soft, 0, 1) * 0.85;
+      a = Math.max(a, Math.exp(-(((Math.abs(u) - 0.33) / 0.1) ** 2) - (((Math.abs(v) - 0.29) / 0.075) ** 2))); // tyre contact
       const i = (y * W + x) * 4;
       img.data[i] = img.data[i + 1] = img.data[i + 2] = 0;
       img.data[i + 3] = Math.round(a * a * (3 - 2 * a) * 255);
@@ -87,7 +88,7 @@ export class CarShadow {
     m.matrix.makeBasis(_d.copy(rN).multiplyScalar(W), _n, _r.copy(fN).multiplyScalar(L));
     m.matrix.setPosition(_p);
     m.matrixWorldNeedsUpdate = true;
-    this.mat.opacity = 0.82 * clamp(1 - h / 16, 0, 1);
+    this.mat.opacity = 0.94 * clamp(1 - h / 16, 0, 1);
   }
 }
 
@@ -176,7 +177,9 @@ attribute float aMix;
 uniform float uScale;
 varying float vAlpha;
 varying float vMix;
+varying float vSeed;
 void main() {
+  vSeed = float(gl_VertexID) * 2.4;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_PointSize = min(aSize * uScale / max(-mv.z, 0.5), 256.0);
   gl_Position = projectionMatrix * mv;
@@ -188,18 +191,23 @@ uniform vec3 uColor;
 uniform vec3 uColor2;
 varying float vAlpha;
 varying float vMix;
+varying float vSeed;
 void main() {
-  float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = smoothstep(1.0, 0.15, d) * vAlpha;
+  vec2 q = gl_PointCoord - 0.5;
+  float ang = atan(q.y, q.x);
+  float d = length(q) * 2.0 * (1.12 + 0.16 * sin(ang * 3.0 + vSeed) + 0.1 * sin(ang * 5.0 + vSeed * 2.0));
+  float a = smoothstep(1.0, 0.1, d) * vAlpha;
   if (a < 0.01) discard;
-  gl_FragColor = vec4(mix(uColor, uColor2, vMix), a);
+  vec3 col = mix(uColor, uColor2, vMix) * mix(0.72, 1.12, smoothstep(0.35, -0.35, q.y)) + vec3(0.16, 0.07, 0.0) * smoothstep(0.05, -0.4, q.y);
+  gl_FragColor = vec4(col, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
 export class TireSmoke {
   /** @param {THREE.Scene} scene */
-  constructor(scene, max = 96) {
+  constructor(scene, max = 140, spark = false) {
+    this.spark = spark;
     this.max = max;
     this.next = 0;
     this.density = 1;
@@ -231,10 +239,17 @@ export class TireSmoke {
     this.alive = 0;
     scene.add(this.points);
     this._acc = [0, 0, 0, 0];
+    if (spark) {
+      this.mat.blending = THREE.AdditiveBlending;
+      this.points.renderOrder = 3; // sparks stay visible over dust
+      this.mat.uniforms.uColor.value.set(0xffc261);
+      this.mat.uniforms.uColor2.value.set(0xff6a1f);
+    } else this.sparks = new TireSmoke(scene, 72, true);
   }
 
   /** Perspective scale so aSize is in metres. */
   setViewport(heightPx, fovDeg) {
+    this.sparks?.setViewport(heightPx, fovDeg);
     this.mat.uniforms.uScale.value = heightPx / (2 * Math.tan((fovDeg * Math.PI) / 360));
   }
 
@@ -264,6 +279,10 @@ export class TireSmoke {
 
   /** Landing / impact dust burst. */
   burst(p, strength, mix = 0.8) {
+    if (this.sparks && strength > 0.3) {
+      const r = () => Math.random() - 0.5;
+      for (let k = 0; k < 24 * strength; k++) this.sparks.emit(p.x + r() * 1.6, p.y + 0.15, p.z + r() * 1.6, r() * 11, 2 + Math.random() * 4, r() * 11, 0.26, 1, 0.55, Math.random());
+    }
     const n = Math.round(clamp(strength, 0, 1) * 6 * this.density);
     for (let k = 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 3 * strength;
@@ -273,6 +292,7 @@ export class TireSmoke {
   }
 
   update(dt) {
+    this.sparks?.update(dt);
     const P = this.posAttr.array, S = this.sizeAttr.array, A = this.alphaAttr.array, M = this.mixAttr.array;
     const drag = Math.exp(-1.9 * dt);
     let alive = 0;
@@ -282,12 +302,12 @@ export class TireSmoke {
       this.age[i] += dt;
       const t = Math.min(1, this.age[i] / this.life[i]);
       this.v[i * 3] *= drag; this.v[i * 3 + 2] *= drag;
-      this.v[i * 3 + 1] = this.v[i * 3 + 1] * drag + 0.5 * dt;
+      this.v[i * 3 + 1] = this.v[i * 3 + 1] * drag + (this.spark ? -14 : 0.5) * dt;
       this.p[i * 3] += this.v[i * 3] * dt;
       this.p[i * 3 + 1] += this.v[i * 3 + 1] * dt;
       this.p[i * 3 + 2] += this.v[i * 3 + 2] * dt;
       P[i * 3] = this.p[i * 3]; P[i * 3 + 1] = this.p[i * 3 + 1]; P[i * 3 + 2] = this.p[i * 3 + 2];
-      S[i] = this.s0[i] + (this.s1[i] - this.s0[i]) * Math.sqrt(t);
+      S[i] = this.spark ? this.s0[i] : this.s0[i] + (this.s1[i] - this.s0[i]) * Math.sqrt(t);
       A[i] = this.a0[i] * Math.min(1, t * 8) * Math.pow(1 - t, 1.6);
       M[i] = this.mix[i];
     }
@@ -372,4 +392,16 @@ export class SpeedLines {
     }
     this.mesh.geometry.attributes.position.needsUpdate = true;
   }
+}
+
+/** Showroom turntable under the car in the garage: dark reflective disc, red LED ring, silver rim. Hidden otherwise. */
+export function buildShowroomStage() {
+  const g = new THREE.Group();
+  const flat = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; return m; };
+  const disc = flat(new THREE.CircleGeometry(3.7, 72), new THREE.MeshStandardMaterial({ color: 0x15171d, metalness: 0.75, roughness: 0.3, envMapIntensity: 1.1 }), 0.012);
+  disc.receiveShadow = true;
+  const ring = (a, b, color) => flat(new THREE.RingGeometry(a, b, 72), new THREE.MeshBasicMaterial({ color, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0.014);
+  g.add(disc, ring(3.36, 3.5, 0xff2a44), ring(3.7, 3.84, 0xc9ced8));
+  g.visible = false;
+  return g;
 }

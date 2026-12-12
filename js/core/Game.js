@@ -11,6 +11,7 @@ import { GAME, NITRO } from '../config.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 import { bridgeAdapter } from '../platform/BridgeAdapter.js';
 import { ads } from '../platform/Ads.js';
+import { ADS } from '../config.js';
 import { save } from './Save.js';
 import { Loop } from './Loop.js';
 import { Input } from './Input.js';
@@ -23,7 +24,7 @@ import { createCar } from '../vehicle/CarFactory.js';
 import { loadCarModel } from '../vehicle/CarModel.js';
 import { Race, formatTime, trackInfo } from '../gameplay/Race.js';
 import { Vehicle } from '../vehicle/Vehicle.js';
-import { CarShadow, SkidMarks, TireSmoke, SpeedLines } from '../vehicle/Effects.js';
+import { CarShadow, SkidMarks, TireSmoke, SpeedLines, buildShowroomStage } from '../vehicle/Effects.js';
 import { Onboarding } from '../gameplay/Onboarding.js';
 import { StuntSystem } from '../gameplay/Stunts.js';
 import { applyRun, splitRefs } from '../gameplay/Records.js';
@@ -139,6 +140,8 @@ export class Game {
     this.scene.add(this.car.root);
     this.loadStats = { buildMs: Math.round(performance.now() - t0), trackTris: this.track.stats.tris, carTris: this.car.stats ? this.car.stats.triangles : 0 };
     this.shadow = new CarShadow(this.scene);
+    this.#stage = buildShowroomStage();
+    this.scene.add(this.#stage);
     this.skids = new SkidMarks(this.scene, 700);
     this.smoke = new TireSmoke(this.scene, 200);
     this.scene.add(this.camera); // camera-attached FX (nitro speed lines)
@@ -283,7 +286,9 @@ export class Game {
       const jumps = jumpsInLayout(ev, this.track.features);
       return {
         id: ev.id, n: ev.n, name: ev.name, mode: ev.mode, modeLabel: MODE_LABEL[ev.mode], difficulty: ev.difficulty,
-        meta: `${((L.finish - L.start) / 1000).toFixed(1)} KM · ${L.checkpoints.length} CP · ${jumps} ${jumps === 1 ? 'JUMP' : 'JUMPS'}${ev.timeLimit ? ` · ${ev.timeLimit}s LIMIT` : ''}`,
+        meta: (ev.lapKm && ev.laps > 1
+          ? `${(ev.lapKm * ev.laps).toFixed(1)} KM • ${ev.laps} LAPS`
+          : `${((L.finish - L.start) / 1000).toFixed(1)} KM • ${L.checkpoints.length} CHECKPOINTS • ${jumps} ${jumps === 1 ? 'JUMP' : 'JUMPS'}`) + (ev.timeLimit ? ` • ${ev.timeLimit}s LIMIT` : ''),
         goals: ev.goals.map((g, i) => ({ label: goalLabel(g), done: !!r.goals[i] })),
         stars: r.stars, unlocked: open, hint: open ? '' : unlockHint(P, ev), best, recommended: ev.id === rec.id,
         reward: this.#rewardText(ev),
@@ -418,6 +423,7 @@ export class Game {
     const W = save.data.wallet, G = save.data.garage, stars = totals(save.data.progress).stars;
     const car = carById(this.#previewId) || carById(G.selected);
     const st = carState(W, G, car, stars);
+    this.ui.$ad('btn-gar-ad', st === 'poor' && ads.canOfferReward); // only when short of coins for this car
     const fmt = (n) => n.toLocaleString('en-US');
     const coin = '<i class="coin"></i>';
     const view = {
@@ -547,6 +553,36 @@ export class Game {
     this.#syncCarVisual(1);
     this.#syncBots(1);
     this.#dirty = true;
+  }
+
+  #adWatched = false;
+  #stage = null; // garage turntable
+  #adBonus = 0;
+
+  /** Midgame ad slot between two races. The game continues whether or not an ad is filled. */
+  #betweenRuns(go) {
+    if (ads.busy) return;
+    const watched = this.#adWatched;
+    this.#adWatched = false;
+    if (this.state !== 'results' || watched) return go();
+    ads.showInterstitial().then(go);
+  }
+
+  /** Opt-in reward: coins are added only if the SDK confirms the ad was watched. */
+  async #watchForCoins(amount) {
+    if (ads.busy || !amount) return;
+    if (!(await ads.showRewarded())) {
+      this.ui.notify('NO AD AVAILABLE', { tier: 2, cls: 'bad', sub: 'TRY AGAIN LATER' });
+      return;
+    }
+    this.#adWatched = true;
+    const W = save.data.wallet;
+    W.coins += amount;
+    W.earned += amount;
+    save.commit(true);
+    this.ui.setCoins(W.coins, true);
+    this.ui.notify(`+${amount.toLocaleString('en-US')} COINS`, { tier: 3, cls: 'gold' });
+    this.audio.playReward(1);
   }
 
   restartRace() {
@@ -815,7 +851,9 @@ export class Game {
       : null;
     setTimeout(() => {
       if (this.state !== 'results') return;
+      this.#adBonus = ads.canOfferReward && !pay.duplicate ? pay.total : 0;
       this.ui.showResults({
+        adBonus: this.#adBonus,
         time: heroTxt, best: res.prevBest > 0 ? formatTime(res.prevBest) : null, pb, bestLine, head, title,
         place: this.#botPlace,
         goals: ev.goals.map((g, i) => ({ label: goalLabel(g), done: !!rec.goals[i], isNew: pr.newGoals.includes(i) })),
@@ -839,6 +877,7 @@ export class Game {
     this.ui.setLimitWarn(false);
     this.ui.notify('TIME UP', { tier: 3, cls: 'bad' });
     this.audio.playDenied();
+    bridgeAdapter.sendMessage('LEVEL_FAILED');
     bridgeAdapter.gameplayStop();
     const rec = P.events[ev.id], pts = (n) => Math.round(n).toLocaleString('en-US');
     setTimeout(() => {
@@ -1073,7 +1112,10 @@ export class Game {
       const target = braking ? 1 : 0.22;
       c.lights.brake.opacity += (target - c.lights.brake.opacity) * 0.35;
     }
+    c.nitro?.(this.rig.nitroK);
     this.shadow.update(v, _pos, _quat);
+    this.#stage.visible = this.state === 'garage';
+    if (this.#stage.visible) this.#stage.position.set(_pos.x, v.groundY, _pos.z);
   }
 
   /** Skid marks + tyre smoke from the rear tyres (front too under hard braking). */
@@ -1224,19 +1266,22 @@ export class Game {
     ui.on('garageAction', () => this.#garageAction());
     ui.on('garageCancel', () => ui.hideBuyConfirm());
     ui.on('garageBuy', () => this.#garageBuy());
-    ui.on('next', () => {
+    // Ads: one break between races (Next / Retry only, never on Menu or mid-race) and two opt-in rewards.
+    ui.on('adBonus', () => { const n = this.#adBonus; this.#adBonus = 0; this.ui.$ad('btn-res-ad', false); this.#watchForCoins(n); });
+    ui.on('adGarage', () => { this.ui.$ad('btn-gar-ad', false); this.#watchForCoins(ADS.garageCoins).then(() => this.state === 'garage' && this.#renderGarage()); });
+    ui.on('next', () => this.#betweenRuns(() => {
       const nx = this.event && nextEvent(this.event);
       if (!nx || !isUnlocked(save.data.progress, nx) || this.state !== 'results') return;
       this.#selectEvent(nx);
       save.commit();
       this.restartRace();
-    });
+    }));
     ui.on('events', () => {
       save.flush();
       ui.hide('results');
       ui.fadeThrough(async () => { this.enterMenu(); this.openEvents(); });
     });
-    ui.on('restart', () => this.restartRace());
+    ui.on('restart', () => this.#betweenRuns(() => this.restartRace()));
     ui.on('settings', () => this.openSettings(this.state === 'paused' ? 'pause' : 'menu'));
     ui.on('settingsBack', () => this.closeSettings());
     ui.on('pause', () => this.pause());
@@ -1296,8 +1341,9 @@ export class Game {
     bridgeAdapter.onScreenSizeChange(() => { this.#dirty = true; this.#applySafeArea(); });
 
     ads.setHooks({
-      onAdStart: () => this.setSuspended('ad', true),
-      onAdEnd: () => this.setSuspended('ad', false),
+      // The blocker stops taps while an ad is loading or playing.
+      onAdStart: () => { this.ui.$ad('ad-block', true); this.setSuspended('ad', true); },
+      onAdEnd: () => { this.ui.$ad('ad-block', false); this.setSuspended('ad', false); },
     });
   }
 
