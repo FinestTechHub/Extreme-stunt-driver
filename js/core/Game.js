@@ -1256,7 +1256,13 @@ export class Game {
   #wireUI() {
     const ui = this.ui;
     ui.on('click', () => { this.audio.unlock(); this.audio.playClick(); });
-    ui.on('drive', () => this.openEvents());
+    ui.on('drive', () => {
+      // New players go straight into the first race (one tap); returning players pick an event.
+      const fresh = Object.values(save.data.progress.events || {}).every((r) => !r.runs);
+      this.openEvents();
+      if (fresh && this.state === 'events') this.startDriving();
+    });
+    ui.on('coachSkip', () => this.onboarding.skip());
     ui.on('eventsBack', () => this.closeEvents());
     ui.on('eventSelect', (id) => this.#onEventTap(id));
     ui.on('eventStart', () => this.startDriving());
@@ -1319,6 +1325,7 @@ export class Game {
 
     const resize = () => { this.#dirty = true; this.#applySafeArea(); this.#checkOrientation(); };
     window.addEventListener('resize', resize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
     window.addEventListener('orientationchange', () => setTimeout(resize, 150));
     this.#applySafeArea();
 
@@ -1354,6 +1361,11 @@ export class Game {
     st.setProperty('--bsa-r', `${sa.right || 0}px`);
     st.setProperty('--bsa-b', `${sa.bottom || 0}px`);
     st.setProperty('--bsa-l', `${sa.left || 0}px`);
+    // Size the whole interface to the area the player can actually see (same numbers the 3D canvas uses),
+    // so in-app browsers and zoomed views can never push buttons off the right or bottom edge.
+    const vv = window.visualViewport;
+    st.setProperty('--app-w', `${Math.round(vv ? vv.width : window.innerWidth)}px`);
+    st.setProperty('--app-h', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
   }
 
   #checkOrientation() {

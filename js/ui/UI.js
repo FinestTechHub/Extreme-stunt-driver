@@ -84,6 +84,7 @@ export class UI {
     bind('btn-res-menu', 'menu');
     bind('btn-res-events', 'events');
     bind('btn-res-next', 'next');
+    bind('coach-skip', 'coachSkip');
     bind('btn-res-ad', 'adBonus');
     bind('btn-gar-ad', 'adGarage');
     bind('btn-events-back', 'eventsBack');

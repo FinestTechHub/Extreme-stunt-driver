@@ -6,7 +6,9 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { QUALITY } from '../config.js';
 
 function detectTier(isMobile, gl) {
-  if (!isMobile) return 'high';
+  if (!isMobile) { // 4 GB / 4-core laptops and Chromebooks start on Medium; the resolution scaler still adapts
+    return (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 ? 'medium' : 'high';
+  }
   const mem = navigator.deviceMemory || 4;
   const cores = navigator.hardwareConcurrency || 4;
   let gpu = '';

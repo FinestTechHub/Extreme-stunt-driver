@@ -993,3 +993,29 @@ body.touch-device .speed-num { font-size: calc(var(--u) * 6.8); }
 .ev-top { display: grid !important; grid-template-columns: auto 1fr; align-items: start; }
 .ev-top .ev-mode { position: static !important; justify-self: end; }
 .ev-n { padding-right: 14px; }
+
+/* ==== Edge safety: the interface fits the visible area, with a little breathing room on touch screens ==== */
+html, body { width: var(--app-w, 100%); height: var(--app-h, 100%); }
+body { transform: translateZ(0); } /* fixed panels measure from body, so they follow --app-w/--app-h */
+body.touch-device {
+  --sa-r: max(env(safe-area-inset-right, 0px), var(--bsa-r, 0px), 3vw);
+  --sa-b: max(env(safe-area-inset-b, 0px), env(safe-area-inset-bottom, 0px), var(--bsa-b, 0px), 2vh);
+  --sa-l: max(env(safe-area-inset-left, 0px), var(--bsa-l, 0px), 1.5vw);
+}
+
+/* ==== PHASE 6: readable text, tutorial skip, small-screen tidy ==== */
+.race-badge { font-size: max(10px, calc(var(--u) * 1.4)); }
+.race-cell small, #race-best-label { font-size: max(9px, calc(var(--u) * 1.5)); }
+.race-pos, .race-pos i, .race-lap { font-size: max(10px, calc(var(--u) * 1.6)); }
+.gear, #gear, .nm-label, .nm-key { font-size: max(9px, calc(var(--u) * 1.5)); }
+.g-num { font-size: 10px; }
+#ev-len, #ev-cps, #ev-jumps, .event-meta { font-size: max(10px, calc(var(--u) * 1.6)); }
+.pad span { text-align: center; line-height: 1.05; max-width: 84%; }
+.pad.flip span { font-size: max(8.5px, calc(var(--u) * 1.8)); white-space: normal; }
+.coach-skip { pointer-events: auto; margin-left: 8px; padding: 3px 8px; border: 1px solid var(--glass-border); border-radius: 4px; background: rgba(255,255,255,.08); color: inherit; font: 800 max(9px, calc(var(--u) * 1.5)) var(--font-racing); letter-spacing: .1em; cursor: pointer; white-space: nowrap; }
+@media (max-height: 320px) {
+  .minimap { width: 84px; height: 84px; }
+  body.touch-device .pad.nitro { top: calc(var(--sa-t) + 102px); left: calc(var(--sa-l) + 12px + (84px - var(--nos-size)) / 2); }
+}
+.speed-meta span, .nm-label sub { font-size: max(9px, calc(var(--u) * 1.5)); }
+#race-cp, #race-best, .race-pos b { font-size: max(11px, calc(var(--u) * 2.4)); }

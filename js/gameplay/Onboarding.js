@@ -20,6 +20,13 @@ function inZone(z, v) {
   return Math.cos(v.yaw) * z.dir > 0.35;
 }
 
+const KEYS = {};
+try {
+  navigator.keyboard?.getLayoutMap?.().then((map) => {
+    for (const c of ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'KeyE', 'KeyQ', 'KeyN']) { const v = map.get(c); if (v) KEYS[c[3]] = v.toUpperCase(); }
+  }).catch(() => {});
+} catch (e) { /* QWERTY labels */ }
+
 export class Onboarding {
   #driveFast = 0;
   #active = null;
@@ -119,10 +126,25 @@ export class Onboarding {
     if (!this.flags.drift && time >= 0.8) this.#complete('drift', 'Great drift — brake + steer anytime');
   }
 
+  /** Show the player's own key labels (AZERTY, QWERTZ ...) where the browser can tell us. */
+  #local(c) {
+    const m = (t) => t.replace(/\b[WADSEQN]\b/g, (ch) => KEYS[ch] || ch);
+    return { ...c, html: c.html.replace(/<b>([^<]*)<\/b>/g, (_, t) => `<b>${m(t)}</b>`), keys: c.keys && c.keys.map((k) => ({ ...k, label: m(k.label) })) };
+  }
+
+  /** Marks every control tip as seen, so the coach never shows again. */
+  skip() {
+    Object.assign(this.flags, { drive: true, stunt: true, drift: true, nitro: true });
+    save.commit();
+    const id = this.game.ui.coachId;
+    this.#active = null;
+    if (id) this.game.ui.hideCoach(id);
+  }
+
   #show(id) {
     if (this.#active === id && this.game.ui.coachId === id) return;
     this.#active = id;
-    this.game.ui.coach(id, this.#content(id));
+    this.game.ui.coach(id, this.#local(this.#content(id)));
   }
 
   #hide(id) {
